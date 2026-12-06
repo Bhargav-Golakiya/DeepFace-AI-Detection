@@ -57,6 +57,8 @@
             </div>
         </div>
 
+        <p id="hosted-upload-notice" hidden>Uploaded images are sent to the server for processing. Use images you have permission to upload.</p>
+
         <!-- Analysis Section -->
         <section id="section-analyze" class="section active">
             <div class="section-description">
@@ -150,13 +152,17 @@
 
     <script src="/static/app.js?v=3"></script>
     <script>
-        // Auth guard
-        const session = JSON.parse(localStorage.getItem('df_session') || 'null');
-        if (!session) {
-            window.location.href = '/';
+        if (window.location.pathname === '/') {
+            document.querySelector('.sidebar-user').remove();
+            document.getElementById('hosted-upload-notice').hidden = false;
         } else {
-            document.getElementById('user-name').textContent = session.name || 'User';
-            document.getElementById('user-email').textContent = session.email || '';
+            const session = JSON.parse(localStorage.getItem('df_session') || 'null');
+            if (!session) {
+                window.location.href = '/';
+            } else {
+                document.getElementById('user-name').textContent = session.name || 'User';
+                document.getElementById('user-email').textContent = session.email || '';
+            }
         }
 
         function logout() {
