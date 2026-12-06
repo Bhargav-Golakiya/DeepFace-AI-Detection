@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Analyze face attributes, compare face photos, or check a photo for signs of a deepfake.">
+  <title>DeepFace AI Detection</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: Canvas;
+      color: CanvasText;
+    }
+    main {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.25rem clamp(.75rem, 3vw, 2rem);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+    }
+    iframe {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      height: max(44rem, 85vh);
+      border: 1px solid color-mix(in srgb, CanvasText 20%, transparent);
+      border-radius: .75rem;
+      background: Canvas;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>DeepFace AI Detection</h1>
+      <a href="https://huggingface.co/spaces/Sakshi0405/DeepFace-AI">Open on Hugging Face</a>
+    </header>
+    <iframe
+      title="DeepFace AI Detection tools"
+      src="https://sakshi0405-deepface-ai.hf.space/"
+    ></iframe>
+  </main>
+</body>
+</html>
