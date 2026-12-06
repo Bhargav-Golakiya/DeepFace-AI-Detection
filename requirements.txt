@@ -1,6 +1,9 @@
 fastapi
+gradio==6.33.0
+spaces
 uvicorn
-deepface
+deepface==0.0.105
+mtcnn
 python-multipart
 opencv-python-headless
 tf-keras

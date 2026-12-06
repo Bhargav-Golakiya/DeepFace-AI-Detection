@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from copy import deepcopy
 import io
 import os
 import tempfile
@@ -38,7 +39,7 @@ class MesoNet(nn.Module):
 
 
 # Model weights and inference transforms
-_device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+_device = torch.device("cuda" if not os.environ.get("SPACE_ID") and torch.cuda.is_available() else "cpu")
 _infer_transform = transforms.Compose([
     transforms.Resize((256, 256)),
     transforms.ToTensor(),
@@ -130,32 +131,30 @@ async def verify_faces(img1: UploadFile = File(...), img2: UploadFile = File(...
         return {"success": False, "error": str(e)}
 
 
+def predict_deepfake(content: bytes, device: torch.device = _device):
+    if deepfake_model is None:
+        raise RuntimeError("Deepfake model failed to load.")
+
+    model = deepfake_model if device == _device else deepcopy(deepfake_model).to(device)
+    with PILImage.open(io.BytesIO(content)) as image:
+        tensor = _infer_transform(image.convert("RGB")).unsqueeze(0).to(device)
+    with torch.inference_mode():
+        score = model(tensor).item()
+
+    # Training labels: 0 = real, 1 = fake
+    if score >= 0.5:
+        return {"label": "fake", "confidence": float(score)}
+    return {"label": "real", "confidence": float(1.0 - score)}
+
+
 @app.post("/api/deepfake")
 async def detect_deepfake(file: UploadFile = File(...)):
     if deepfake_model is None:
         raise HTTPException(status_code=500, detail="Deepfake model failed to load.")
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File provided is not an image.")
-
     try:
-        content = await file.read()
-        img = PILImage.open(io.BytesIO(content)).convert("RGB")
-        tensor = _infer_transform(img).unsqueeze(0).to(_device)
-
-        with torch.no_grad():
-            pred = deepfake_model(tensor).item()
-
-        # Training labels: 0 = real, 1 = fake
-        label = "fake" if pred >= 0.5 else "real"
-        confidence = float(pred) if label == "fake" else float(1.0 - pred)
-
-        return {
-            "success": True,
-            "result": {
-                "label": label,
-                "confidence": confidence,
-            },
-        }
+        return {"success": True, "result": predict_deepfake(await file.read())}
     except Exception as e:
         return {"success": False, "error": str(e)}
 
