@@ -38,7 +38,7 @@ class MesoNet(nn.Module):
 
 
 # Model weights and inference transforms
-_device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+_device = torch.device("cuda" if not os.environ.get("SPACE_ID") and torch.cuda.is_available() else "cpu")
 _infer_transform = transforms.Compose([
     transforms.Resize((256, 256)),
     transforms.ToTensor(),
