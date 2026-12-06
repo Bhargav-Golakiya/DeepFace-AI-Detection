@@ -5,7 +5,7 @@ import tempfile
 
 from deepface import DeepFace
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 import numpy as np
 from PIL import Image as PILImage
@@ -90,10 +90,10 @@ os.makedirs("static", exist_ok=True)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/")
 async def read_root():
-    with open("static/index.html", "r") as f:
-        return f.read()
+    page = "app.html" if os.environ.get("DEEPFACE_PUBLIC_DEMO") == "1" else "index.html"
+    return FileResponse(f"static/{page}", media_type="text/html")
 
 
 @app.post("/api/analyze")
