@@ -1,9 +1,15 @@
 from contextlib import contextmanager
+import logging
+from pathlib import Path
 
 import gradio as gr
+import spaces
+import torch
 from starlette.datastructures import Headers, UploadFile
 
-from main import analyze_face, detect_deepfake, verify_faces
+from main import analyze_face, predict_deepfake, verify_faces
+
+logger = logging.getLogger(__name__)
 
 
 @contextmanager
@@ -35,9 +41,16 @@ async def verify(first_path, second_path):
     }
 
 
-async def detect(path):
-    with uploaded_image(path) as image:
-        result = inference_result(await detect_deepfake(image), "result")
+@spaces.GPU(duration=30)
+def detect(path):
+    if path is None:
+        raise gr.Error("Upload an image before running the tool.")
+    try:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        result = predict_deepfake(Path(path).read_bytes(), device)
+    except Exception as error:
+        logger.exception("Deepfake inference failed")
+        raise gr.Error("The model could not process the image. Try a clear face photo.") from error
     label = result["label"]
     other_label = "real" if label == "fake" else "fake"
     return {label: result["confidence"], other_label: 1 - result["confidence"]}

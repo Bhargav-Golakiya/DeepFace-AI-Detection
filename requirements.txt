@@ -1,5 +1,6 @@
 fastapi
 gradio==6.33.0
+spaces
 uvicorn
 deepface==0.0.105
 mtcnn
