@@ -22,6 +22,7 @@ def uploaded_image(path):
 
 def inference_result(response, key):
     if not response["success"]:
+        logger.warning("Face inference failed: %s", response.get("error"))
         raise gr.Error("The model could not process the image. Try a clear face photo.")
     return response[key]
 
@@ -42,12 +43,21 @@ async def verify(first_path, second_path):
 
 
 @spaces.GPU(duration=30)
+def score_on_gpu(content):
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    return predict_deepfake(content, device)
+
+
 def detect(path):
     if path is None:
         raise gr.Error("Upload an image before running the tool.")
     try:
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        result = predict_deepfake(Path(path).read_bytes(), device)
+        content = Path(path).read_bytes()
+        try:
+            result = score_on_gpu(content)
+        except Exception as error:
+            logger.warning("GPU scoring failed, retrying on CPU: %s", error)
+            result = predict_deepfake(content, torch.device("cpu"))
     except Exception as error:
         logger.exception("Deepfake inference failed")
         raise gr.Error("The model could not process the image. Try a clear face photo.") from error
