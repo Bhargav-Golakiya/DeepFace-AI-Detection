@@ -39,7 +39,7 @@ print(f"[INFO] Using device: {device}\n")
 DS1_BASE = r"C:\Users\bgola\Desktop\DeepFake Dataset\Dataset 1"
 DS2_BASE = r"C:\Users\bgola\Desktop\DeepFake Dataset\Dataset 2\real_vs_fake\real-vs-fake"
 DS3_BASE = r"C:\Users\bgola\Desktop\DeepFake Dataset\Dataset 3\data"
-
+ 
 IMG_SIZE = 256
 BATCH_SIZE = 64 if torch.cuda.is_available() else 32
 EPOCHS = 10
@@ -167,7 +167,7 @@ ds3_train = ParquetDataset(ds3_train_shards, transform=train_tf)
 ds3_val   = ParquetDataset(ds3_val_shards,   transform=val_tf)
 
 # Merge all
-print("\n[4/4] Merging all datasets...")
+print("\n[3/3] Merging all datasets...")
 full_train = ConcatDataset([ds12_train, ds3_train])
 full_val   = ConcatDataset([ds12_val,   ds3_val])
 print(f"   Total Train: {len(full_train):,}  |  Total Val: {len(full_val):,}")
